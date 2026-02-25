@@ -26,7 +26,7 @@ def book():
     ''')
     
     while True:
-        n = int(input("Hello! What we are doing? \n 1. Write new contact \n 2. Find contact \n 3. Delete contact \n  4. Exit \n Your choice: "))
+        n = int(input("Hello! What we are doing? \n 1. Write new contact \n 2. Find contact \n 3. Delete contact \n 4. Exit \n Your choice: "))
         
         if n == 1:
             n2 = int(input("Great! What do you want to write? \n 1. Phone number \n 2. Email \n Your choice: "))
@@ -35,10 +35,11 @@ def book():
                 phoneFirstName = input("OK. Write first name of new contact: ")
                 phoneLastName = input("Good. Now write last name of a contact: ")
                 phonenumber = input("Finally, write phone number of your contact: ")
-
+                
                 cursor2.execute("INSERT INTO phonebook (firstname, lastname, phonenum) VALUES (?, ?, ?)", 
                                 (phoneFirstName, phoneLastName, phonenumber))
                 conn2.commit()
+                print("New contact added! \n")
             
             elif n2 == 2:
                 mailFirstName = input("OK. Write first name of new contact: ")
@@ -48,7 +49,8 @@ def book():
                 cursor1.execute("INSERT INTO mailbook (firstname, lastname, mail) VALUES (?, ?, ?)", 
                                 (mailFirstName, mailLastName, mail))
                 conn1.commit()
-
+                print("New contact added! \n")
+                
             else:
                 print("Sorry, but your input is incorrect. Breaking...")
                 break
@@ -69,8 +71,13 @@ def book():
                     break
 
                 cursor2.execute(f"SELECT * FROM phonebook WHERE {searchCryt} LIKE ?", ('%' + search + '%',))
-                for row in cursor2.fetchall():
-                    print(row)
+                
+                results = cursor2.fetchall()
+                if results:
+                    for row in results:
+                        print(row)
+                else:
+                    print("Contact not found")
             
             elif n3 == 2:
                 cryterium = int(input("By what criterion will we search our mailbook? \n 1. First name \n 2. Last name \n 3. Email\n Your choice:"))
@@ -85,42 +92,38 @@ def book():
                     break
 
                 cursor1.execute(f"SELECT * FROM mailbook WHERE {searchCryt} LIKE ?", ('%' + search + '%',))
-                for row in cursor1.fetchall():
-                    print(row)
-        elif n == 4:
+                
+                results = cursor1.fetchall()
+                if results:
+                    for row in results:
+                        print(row)
+                else:
+                    print("Contact not found \n")
+
+        elif n == 3:
             n4 = int(input("From which book do you want to delete? \n 1. Phonebook \n 2. Mailbook \n Your choice: "))
 
             if n4 == 1:
-                cryterium = int(input("Delete by: \n 1. First name \n 2. Last name \n 3. Phone number\n"))
-                if cryterium == 1:
-                    searchCryt, search = "firstname", input("Enter first name to delete: ")
-                elif cryterium == 2:
-                    searchCryt, search = "lastname", input("Enter last name to delete: ")
-                elif cryterium == 3:
-                    searchCryt, search = "phonenum", input("Enter phone number to delete: ")
-                else:
-                    print("Incorrect input. Breaking...")
-                    break
+                cryterium = input("Write contact phone: ")
 
-                cursor2.execute(f"DELETE FROM phonebook WHERE {searchCryt} = ?", (search,))
-                conn2.commit()
-                print("Contact deleted from phonebook.")
+                cursor2.execute(f"SELECT * FROM phonebook WHERE phonenum LIKE ?", ('%' + cryterium + '%',))
+                
+                results = cursor2.fetchall()
+                if results:
+                    cursor2.execute(f"DELETE FROM phonebook WHERE phonenum = ?", (cryterium,))
+                    conn2.commit()
+                    print("Contact deleted from phonebook.\n")
+                else:
+                    print("Contact not found\n")
 
             elif n4 == 2:
-                cryterium = int(input("Delete by: \n 1. First name \n 2. Last name \n 3. Email\n"))
-                if cryterium == 1:
-                    searchCryt, search = "firstname", input("Enter first name to delete: ")
-                elif cryterium == 2:
-                    searchCryt, search = "lastname", input("Enter last name to delete: ")
-                elif cryterium == 3:
-                    searchCryt, search = "mail", input("Enter email to delete: ")
+                cryterium = input("Write contact mail: ")
+                if results:
+                    cursor1.execute(f"DELETE FROM mailbook WHERE mail = ?", (cryterium,))
+                    conn1.commit()
+                    print("Contact deleted from mailbook. \n")
                 else:
-                    print("Incorrect input. Breaking...")
-                    break
-
-                cursor1.execute(f"DELETE FROM mailbook WHERE {searchCryt} = ?", (search,))
-                conn1.commit()
-                print("Contact deleted from mailbook.")
+                    print("Contact not found \n")
 
         elif n == 4:
             print("Exiting...")
