@@ -1,8 +1,8 @@
 import sqlite3
 
 def book():
-    conn1 = sqlite3.connect("mail.db")
-    conn2 = sqlite3.connect("phones.db")
+    conn1 = sqlite3.connect("data/mail.db")
+    conn2 = sqlite3.connect("data/phones.db")
     
     cursor1 = conn1.cursor()
     cursor2 = conn2.cursor()
@@ -50,7 +50,7 @@ def book():
                                 (mailFirstName, mailLastName, mail))
                 conn1.commit()
                 print("New contact added! \n")
-                
+
             else:
                 print("Sorry, but your input is incorrect. Breaking...")
                 break
@@ -77,7 +77,7 @@ def book():
                     for row in results:
                         print(row)
                 else:
-                    print("Contact not found")
+                    print("Contact not found \n")
             
             elif n3 == 2:
                 cryterium = int(input("By what criterion will we search our mailbook? \n 1. First name \n 2. Last name \n 3. Email\n Your choice:"))
